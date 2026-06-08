@@ -1,0 +1,1627 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Relatorio executivo - queda abril e maio 2026</title>
+  <style>
+    :root { --ink:#172033; --muted:#52606d; --line:#d7dee8; --head:#eef4f8; --blue:#1d4ed8; --red:#b42318; --red-bg:#fff1f2; --green:#067647; --green-bg:#ecfdf3; }
+    body { font-family: Segoe UI, Arial, sans-serif; max-width: 1240px; margin: 28px auto; color: var(--ink); line-height: 1.45; background:#ffffff; }
+    h1 { margin-bottom: 6px; color: #102a43; }
+    h2 { margin-top: 30px; padding-bottom: 6px; border-bottom: 1px solid #d7dee8; color: #0f3b57; }
+    h3 { margin-top: 20px; color: #334e68; }
+    .note { color: var(--muted); }
+    .toolbar { position: sticky; top: 0; z-index: 5; display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:10px 0; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); margin:16px 0 18px; }
+    .button { appearance:none; border:1px solid #b6c7d6; background:#ffffff; color:#12344d; border-radius:6px; padding:8px 11px; font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; }
+    .button:hover, .button.active { border-color:var(--blue); background:#eff6ff; color:#174ea6; }
+    .button.download { margin-left:auto; }
+    .kpis { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:10px; margin:18px 0; }
+    .kpi { border:1px solid var(--line); border-radius:6px; padding:12px; background:#fbfdff; }
+    .kpi .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.02em; }
+    .kpi .value { font-size:22px; font-weight:700; margin-top:5px; }
+    .kpi.drop { background:var(--red-bg); border-color:#fecdd3; }
+    .kpi.good { background:var(--green-bg); border-color:#bbf7d0; }
+    .finding { background: #f5f8fb; border-left: 4px solid #2563eb; padding: 12px 14px; margin: 18px 0; }
+    .ai { background:#fffbeb; border-left:4px solid #d97706; padding:14px 16px; margin:18px 0; }
+    .period { border:1px solid var(--line); border-radius:8px; padding:18px; margin:26px 0; background:#ffffff; }
+    .period > h2 { margin-top:0; }
+    .summary-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px; padding-left:18px; }
+    table.data { border-collapse: collapse; width: 100%; font-size: 13px; margin: 12px 0 24px; }
+    table.data th, table.data td { border: 1px solid #d7dee8; padding: 7px 8px; text-align: left; vertical-align: top; }
+    table.data th { background: #eef4f8; }
+    table.data tbody tr:hover { background:#f8fafc; }
+    .neg { color:var(--red); font-weight:700; background:var(--red-bg); padding:1px 4px; border-radius:4px; }
+    .pos { color:var(--green); font-weight:700; background:var(--green-bg); padding:1px 4px; border-radius:4px; }
+    .metric-section.hidden { display:none; }
+    code { background: #eef4f8; padding: 2px 4px; border-radius: 3px; }
+    li { margin: 6px 0; }
+    @media (max-width: 900px) { .kpis, .summary-list { grid-template-columns:1fr; } .button.download { margin-left:0; } }
+      <style>
+      body.locked { overflow: hidden; }
+      #passwordGate {
+        position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #0b1727 0%, #19324a 100%); color: #172033;
+      }
+      #passwordGate .gate-panel {
+        width: min(440px, calc(100vw - 32px)); background: #ffffff; border-radius: 8px;
+        box-shadow: 0 24px 80px rgba(0,0,0,.32); padding: 26px;
+        font-family: Segoe UI, Arial, sans-serif;
+      }
+      #passwordGate h2 { margin: 0 0 8px; color: #102a43; border: 0; padding: 0; }
+      #passwordGate p { margin: 0 0 16px; color: #52606d; }
+      #passwordGate input {
+        width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #b6c7d6;
+        border-radius: 6px; font-size: 15px; margin-bottom: 12px;
+      }
+      #passwordGate button {
+        width: 100%; border: 0; border-radius: 6px; padding: 12px; background: #1d4ed8;
+        color: #fff; font-weight: 700; cursor: pointer; font-size: 15px;
+      }
+      #passwordGate .error { display: none; margin-top: 10px; color: #b42318; font-weight: 700; }
+      body.unlocked #passwordGate { display: none; }
+      body.locked main, body.locked > h1, body.locked > p, body.locked > nav,
+      body.locked > div:not(#passwordGate), body.locked > section, body.locked > h2, body.locked > table {
+        visibility: hidden;
+      }
+    </style>
+  </style>
+</head>
+<body>
+  <div id="passwordGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-panel">
+      <h2 id="gateTitle">Acesso restrito</h2>
+      <p>Digite a senha para abrir a anÃ¡lise executiva.</p>
+      <form id="passwordForm">
+        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Senha" autofocus>
+        <button type="submit">Entrar</button>
+        <div id="passwordError" class="error">Senha incorreta.</div>
+      </form>
+    </div>
+  </div>
+  <script>
+    document.body.classList.add("locked");
+    const expectedHash = "01a5c656a34dee7f12528c4a5bf803956cf8d15a1117c27e161910ffcbd1abc6";
+    const encoder = new TextEncoder();
+    async function sha256(text) {
+      const digest = await crypto.subtle.digest("SHA-256", encoder.encode(text));
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    async function unlockIfValid(password) {
+      const hash = await sha256(password);
+      if (hash === expectedHash) {
+        sessionStorage.setItem("report_access", hash);
+        document.body.classList.remove("locked");
+        document.body.classList.add("unlocked");
+        return true;
+      }
+      return false;
+    }
+    (async () => {
+      if (sessionStorage.getItem("report_access") === expectedHash) {
+        document.body.classList.remove("locked");
+        document.body.classList.add("unlocked");
+      }
+    })();
+    document.getElementById("passwordForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const ok = await unlockIfValid(document.getElementById("passwordInput").value);
+      document.getElementById("passwordError").style.display = ok ? "none" : "block";
+    });
+  </script>
+  <h1>Relatorio executivo - queda de abril e maio de 2026</h1>
+  <p class="note">Fonte analisada: <code>export/geral_best_data.xlsx</code> e <code>export/geral_best_data.csv</code>.</p>
+
+  <nav class="toolbar" aria-label="Atalhos do relatorio">
+    <a class="button" href="#resumo">Resumo geral</a>
+    <a class="button" href="#ia">Analise por IA</a>
+    <a class="button" href="#periodo-0304">03 -> 04</a>
+    <a class="button" href="#periodo-0405">04 -> 05</a>
+    <button class="button active" type="button" data-filter="all">Todos</button>
+    <button class="button" type="button" data-filter="apr">Somente 03 -> 04</button>
+    <button class="button" type="button" data-filter="may">Somente 04 -> 05</button>
+    <a class="button download" href="canais_impacto_por_metrica_abril_maio_2026.csv">Baixar impacto</a><a class="button" href="lista_simples_canais_sumiram_03_04_04_05.csv">Canais que saÃ­ram</a>
+  </nav>
+
+  <div id="resumo" class="finding">
+    <strong>Resumo geral.</strong> A queda observada no periodo nao e de receita consolidada no `best_data`: a receita cresce em abril e tambem em maio. A deterioracao aparece nas metricas operacionais, principalmente impressoes, tempo de exibicao, visualizacoes em maio, inscritos e espectadores unicos. O RPM ponderado melhora e compensa o efeito negativo de volume.
+  </div>
+
+  <div class="kpis">
+    <div class="kpi good"><div class="label">Receita marco -> abril</div><div class="value">+US$ 92.941,67</div></div>
+    <div class="kpi good"><div class="label">Receita abril -> maio</div><div class="value">+US$ 12.416,69</div></div>
+    <div class="kpi drop"><div class="label">Views abril -> maio</div><div class="value">-50.375.570</div></div>
+    <div class="kpi drop"><div class="label">Unicos abril -> maio</div><div class="value">-13.465.542</div></div>
+  </div>
+
+  <h2>Evolucao mensal consolidada</h2>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Mês</th>
+      <th>Receita estimada do parceiro (USD)</th>
+      <th>Visualizações</th>
+      <th>Impressões</th>
+      <th>Tempo de exibição (horas)</th>
+      <th>Vídeos publicados</th>
+      <th>RPM ponderado (USD)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-03</td>
+      <td>US$ 573.633,01</td>
+      <td>836.870.369</td>
+      <td>4.266.697.213</td>
+      <td>97.434.227</td>
+      <td>19.668</td>
+      <td>US$ 0,69</td>
+    </tr>
+    <tr>
+      <td>2026-04</td>
+      <td>US$ 666.574,68</td>
+      <td>842.188.424</td>
+      <td>3.966.128.292</td>
+      <td>87.283.519</td>
+      <td>20.369</td>
+      <td>US$ 0,79</td>
+    </tr>
+    <tr>
+      <td>2026-05</td>
+      <td>US$ 678.991,37</td>
+      <td>791.812.854</td>
+      <td>3.715.785.588</td>
+      <td>86.850.761</td>
+      <td>22.364</td>
+      <td>US$ 0,86</td>
+    </tr>
+  </tbody>
+</table>
+
+  <h2>Cobertura da base</h2>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Mês</th>
+      <th>linhas</th>
+      <th>canais_unicos</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-01</td>
+      <td>301</td>
+      <td>301</td>
+    </tr>
+    <tr>
+      <td>2026-02</td>
+      <td>305</td>
+      <td>305</td>
+    </tr>
+    <tr>
+      <td>2026-03</td>
+      <td>646</td>
+      <td>646</td>
+    </tr>
+    <tr>
+      <td>2026-04</td>
+      <td>288</td>
+      <td>288</td>
+    </tr>
+    <tr>
+      <td>2026-05</td>
+      <td>289</td>
+      <td>289</td>
+    </tr>
+  </tbody>
+</table>
+
+  <section id="ia" class="ai">
+    <h2>Analise por IA</h2>
+    <p><strong>Leitura executiva:</strong> o padrao sugere uma perda de alcance e profundidade de consumo, nao uma perda direta de monetizacao. Em abril, o alerta principal e a queda de impressoes e horas assistidas apesar de views levemente positivas; isso indica mudanca de mix, com trafego menos profundo ou canais de alta duracao perdendo peso. Em maio, o sinal fica mais forte: views, impressoes, inscritos e espectadores unicos caem ao mesmo tempo.</p>
+    <p><strong>Hipotese mais provavel:</strong> houve deslocamento de performance entre canais grandes. A carteira ainda preservou receita porque o RPM subiu, mas isso cria dependencia de monetizacao/mix. Se a perda de alcance continuar e o RPM normalizar, a receita tende a sofrer nos meses seguintes.</p>
+    <p><strong>Prioridade de acao:</strong> tratar maio como o periodo operacionalmente mais critico, com foco em 3Palavrinhas, Adrenalina Pura TV BR, Filmelier TV BR, Itatiaia e Revista Oeste para recuperacao de alcance; e revisar em abril canais que zeraram ou quase zeraram presenca, como zMilyPe e tubarao BC. GZH deve ser acompanhado separadamente porque os dados de Studio foram consolidados no mesmo ID usado pelo Affiliate, que aparece como Gaucha em alguns arquivos.</p>
+  </section>
+
+  <section id="periodo-0304" class="period metric-section" data-period="apr">
+    <h2>Analise separada: 03 -> 04</h2>
+    <ul class="summary-list">
+      <li>Receita cresceu +US$ 92.941,67 (16,2%).</li>
+      <li>Views ficaram praticamente estaveis: +5.318.055 (0,6%).</li>
+      <li>Impressoes cairam -300.568.921.</li>
+      <li>Tempo de exibicao caiu -10.150.707,6 horas.</li>
+    </ul>
+    <h3>Decomposicao da receita - 03 -> 04</h3>
+    <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Comparação</th>
+      <th>Efeito volume/views (USD)</th>
+      <th>Efeito RPM/mix (USD)</th>
+      <th>Variação receita (USD)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td><span class="pos">+US$ 3.645,26</span></td>
+      <td><span class="pos">+US$ 89.296,41</span></td>
+      <td><span class="pos">+US$ 92.941,67</span></td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Variacao por metrica - 03 -> 04</h3>
+    <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Comparação</th>
+      <th>Métrica</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Variação %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Receita estimada do parceiro (USD)</td>
+      <td>US$ 573.633,01</td>
+      <td>US$ 666.574,68</td>
+      <td>US$ 92.941,67</td>
+      <td>16,2%</td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Visualizações</td>
+      <td>836.870.369</td>
+      <td>842.188.424</td>
+      <td>5.318.055</td>
+      <td>0,6%</td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Impressões</td>
+      <td>4.266.697.213</td>
+      <td>3.966.128.292</td>
+      <td><span class="neg">-300.568.921</span></td>
+      <td><span class="neg">-7,0%</span></td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Vídeos publicados</td>
+      <td>19.668</td>
+      <td>20.369</td>
+      <td>701</td>
+      <td>3,6%</td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Tempo de exibição (horas)</td>
+      <td>97.434.226,96</td>
+      <td>87.283.519,32</td>
+      <td><span class="neg">-10.150.707,64</span></td>
+      <td><span class="neg">-10,4%</span></td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Inscritos</td>
+      <td>911.302</td>
+      <td>1.016.872</td>
+      <td>105.570</td>
+      <td>11,6%</td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Inscritos ganhos</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td><span class="neg">-</span></td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Inscritos perdidos</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td><span class="neg">-</span></td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Saldo de inscritos</td>
+      <td>911.302</td>
+      <td>1.016.872</td>
+      <td>105.570</td>
+      <td>11,6%</td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Espectadores únicos</td>
+      <td>74.832.252</td>
+      <td>85.272.192</td>
+      <td>10.439.940</td>
+      <td>14,0%</td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>RPM ponderado (USD)</td>
+      <td>US$ 0,69</td>
+      <td>US$ 0,79</td>
+      <td>US$ 0,11</td>
+      <td>15,5%</td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Horas por mil views</td>
+      <td>116,43</td>
+      <td>103,64</td>
+      <td><span class="neg">-12,79</span></td>
+      <td><span class="neg">-11,0%</span></td>
+    </tr>
+    <tr>
+      <td>2026-03 -> 2026-04</td>
+      <td>Views por impressão</td>
+      <td>0,20</td>
+      <td>0,21</td>
+      <td>0,02</td>
+      <td>8,3%</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Canais com maior impacto negativo em receita - 03 -> 04</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Receita anterior</th>
+      <th>Receita atual</th>
+      <th>Queda receita</th>
+      <th>Participação</th>
+      <th>Queda views</th>
+      <th>Queda impressões</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>zMilyPe</td>
+      <td>UCwoPXpw5tdj4GnGi3hI9BTA</td>
+      <td>US$ 44.735,92</td>
+      <td>US$ 0,00</td>
+      <td><span class="neg">US$ -44.735,92</span></td>
+      <td>32,4%</td>
+      <td><span class="neg">-16.874.781</span></td>
+      <td><span class="neg">-251.152.407</span></td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV Latam</td>
+      <td>UCzmWjMOI7_ycJ3JFAXSrM7A</td>
+      <td>US$ 39.300,32</td>
+      <td>US$ 17.352,67</td>
+      <td><span class="neg">US$ -21.947,65</span></td>
+      <td>15,9%</td>
+      <td><span class="neg">-10.491.075</span></td>
+      <td><span class="neg">-192.060.181</span></td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV BR</td>
+      <td>UCWFovw8iyHBezTmaEWEV0RA</td>
+      <td>US$ 30.376,80</td>
+      <td>US$ 9.647,50</td>
+      <td><span class="neg">US$ -20.729,30</span></td>
+      <td>15,0%</td>
+      <td><span class="pos">+9.286.339</span></td>
+      <td><span class="neg">-19.127.361</span></td>
+    </tr>
+    <tr>
+      <td>Filmelier TV LATAM</td>
+      <td>UCgb9jxqqbAIeQ2XJa7L2JsA</td>
+      <td>US$ 16.777,88</td>
+      <td>US$ 9.753,83</td>
+      <td><span class="neg">US$ -7.024,05</span></td>
+      <td>5,1%</td>
+      <td><span class="neg">-2.396.388</span></td>
+      <td><span class="neg">-66.965.724</span></td>
+    </tr>
+    <tr>
+      <td>osamuellvitor</td>
+      <td>UCtL5PNvs9pov54Orwo6TirQ</td>
+      <td>US$ 6.369,57</td>
+      <td>US$ 0,00</td>
+      <td><span class="neg">US$ -6.369,57</span></td>
+      <td>4,6%</td>
+      <td><span class="neg">-9.530.352</span></td>
+      <td><span class="neg">-39.934.263</span></td>
+    </tr>
+    <tr>
+      <td>Filmelier TV BR</td>
+      <td>UCCRmnBThm-dlqovUoeftVzg</td>
+      <td>US$ 7.913,16</td>
+      <td>US$ 4.493,06</td>
+      <td><span class="neg">US$ -3.420,10</span></td>
+      <td>2,5%</td>
+      <td><span class="pos">+8.855.489</span></td>
+      <td><span class="pos">+29.261.669</span></td>
+    </tr>
+    <tr>
+      <td>tubarão BC</td>
+      <td>UCLd47DezZysMQ-upWKFq63Q</td>
+      <td>US$ 2.979,78</td>
+      <td>US$ 0,00</td>
+      <td><span class="neg">US$ -2.979,78</span></td>
+      <td>2,2%</td>
+      <td><span class="neg">-16.096.022</span></td>
+      <td><span class="neg">-50.212.071</span></td>
+    </tr>
+    <tr>
+      <td>Deep Chill Music</td>
+      <td>UCtEF7alFSzZFo2MKy5RAKZw</td>
+      <td>US$ 5.455,76</td>
+      <td>US$ 2.554,11</td>
+      <td><span class="neg">US$ -2.901,65</span></td>
+      <td>2,1%</td>
+      <td><span class="neg">-113.655</span></td>
+      <td><span class="neg">-2.090.085</span></td>
+    </tr>
+    <tr>
+      <td>Deive Leonardo</td>
+      <td>UCNMHZujkcJXErDXhLSGNVdA</td>
+      <td>US$ 20.563,99</td>
+      <td>US$ 17.953,00</td>
+      <td><span class="neg">US$ -2.610,99</span></td>
+      <td>1,9%</td>
+      <td><span class="neg">-73.908</span></td>
+      <td><span class="neg">-1.712.860</span></td>
+    </tr>
+    <tr>
+      <td>TIMES BRASIL - LICENCIADO EXCLUSIVO CNBC</td>
+      <td>UCY-FPXguTtLHSTK5YpQ-sgQ</td>
+      <td>US$ 5.546,41</td>
+      <td>US$ 3.654,95</td>
+      <td><span class="neg">US$ -1.891,46</span></td>
+      <td>1,4%</td>
+      <td><span class="neg">-4.195.004</span></td>
+      <td><span class="neg">-24.695.194</span></td>
+    </tr>
+    <tr>
+      <td>Rodrigo Silva Arqueologia</td>
+      <td>UCn4M9vLHegNuqM8tnL872cA</td>
+      <td>US$ 7.780,60</td>
+      <td>US$ 6.052,26</td>
+      <td><span class="neg">US$ -1.728,34</span></td>
+      <td>1,3%</td>
+      <td><span class="pos">+40.590</span></td>
+      <td><span class="neg">-8.000.184</span></td>
+    </tr>
+    <tr>
+      <td>TV Aparecida</td>
+      <td>UCfYrK5JU5EznsnK3wQE7iIg</td>
+      <td>US$ 24.842,70</td>
+      <td>US$ 23.121,18</td>
+      <td><span class="neg">US$ -1.721,52</span></td>
+      <td>1,2%</td>
+      <td><span class="pos">+1.354.650</span></td>
+      <td><span class="neg">-330.511</span></td>
+    </tr>
+    <tr>
+      <td>GZH</td>
+      <td>UCRC3upGcj_decdPi7JXT7Bg</td>
+      <td>US$ 18.740,14</td>
+      <td>US$ 17.127,23</td>
+      <td><span class="neg">US$ -1.612,91</span></td>
+      <td>1,2%</td>
+      <td><span class="neg">-3.554.159</span></td>
+      <td><span class="neg">-10.616.406</span></td>
+    </tr>
+    <tr>
+      <td>Tiago Brunet</td>
+      <td>UCWkaQBuWlLoRSPP2311ERSA</td>
+      <td>US$ 18.258,16</td>
+      <td>US$ 16.837,44</td>
+      <td><span class="neg">US$ -1.420,72</span></td>
+      <td>1,0%</td>
+      <td><span class="neg">-677.466</span></td>
+      <td><span class="neg">-1.681.953</span></td>
+    </tr>
+    <tr>
+      <td>Igreja Presbiteriana de Pinheiros</td>
+      <td>UCSQ2vulanpm-UYOzbDdu60A</td>
+      <td>US$ 7.165,57</td>
+      <td>US$ 5.950,34</td>
+      <td><span class="neg">US$ -1.215,23</span></td>
+      <td>0,9%</td>
+      <td><span class="neg">-3.307.071</span></td>
+      <td><span class="neg">-5.033.547</span></td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Visualizacoes - 03 -> 04</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Participação na queda da métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>84.206.950</td>
+      <td>63.494.670</td>
+      <td><span class="neg">-20.712.280</span></td>
+      <td>17,3%</td>
+    </tr>
+    <tr>
+      <td>zMilyPe</td>
+      <td>UCwoPXpw5tdj4GnGi3hI9BTA</td>
+      <td>16.874.781</td>
+      <td>0</td>
+      <td><span class="neg">-16.874.781</span></td>
+      <td>14,1%</td>
+    </tr>
+    <tr>
+      <td>tubarão BC</td>
+      <td>UCLd47DezZysMQ-upWKFq63Q</td>
+      <td>16.096.022</td>
+      <td>0</td>
+      <td><span class="neg">-16.096.022</span></td>
+      <td>13,4%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV Latam</td>
+      <td>UCzmWjMOI7_ycJ3JFAXSrM7A</td>
+      <td>18.800.648</td>
+      <td>8.309.573</td>
+      <td><span class="neg">-10.491.075</span></td>
+      <td>8,8%</td>
+    </tr>
+    <tr>
+      <td>osamuellvitor</td>
+      <td>UCtL5PNvs9pov54Orwo6TirQ</td>
+      <td>9.530.352</td>
+      <td>0</td>
+      <td><span class="neg">-9.530.352</span></td>
+      <td>8,0%</td>
+    </tr>
+    <tr>
+      <td>Itatiaia</td>
+      <td>UC9T0ZAarQHL4cJGFzORVsFg</td>
+      <td>50.614.984</td>
+      <td>45.095.520</td>
+      <td><span class="neg">-5.519.464</span></td>
+      <td>4,6%</td>
+    </tr>
+    <tr>
+      <td>Que absurdo isso!</td>
+      <td>UC4I26RkvPY7YMdvgOBfHY0g</td>
+      <td>5.200.083</td>
+      <td>0</td>
+      <td><span class="neg">-5.200.083</span></td>
+      <td>4,3%</td>
+    </tr>
+    <tr>
+      <td>TIMES BRASIL - LICENCIADO EXCLUSIVO CNBC</td>
+      <td>UCY-FPXguTtLHSTK5YpQ-sgQ</td>
+      <td>16.222.103</td>
+      <td>12.027.099</td>
+      <td><span class="neg">-4.195.004</span></td>
+      <td>3,5%</td>
+    </tr>
+    <tr>
+      <td>GZH</td>
+      <td>UCRC3upGcj_decdPi7JXT7Bg</td>
+      <td>16.370.669</td>
+      <td>12.816.510</td>
+      <td><span class="neg">-3.554.159</span></td>
+      <td>3,0%</td>
+    </tr>
+    <tr>
+      <td>Igreja Presbiteriana de Pinheiros</td>
+      <td>UCSQ2vulanpm-UYOzbDdu60A</td>
+      <td>6.276.030</td>
+      <td>2.968.959</td>
+      <td><span class="neg">-3.307.071</span></td>
+      <td>2,8%</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Impressoes - 03 -> 04</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Participação na queda da métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>zMilyPe</td>
+      <td>UCwoPXpw5tdj4GnGi3hI9BTA</td>
+      <td>251.152.407</td>
+      <td>0</td>
+      <td><span class="neg">-251.152.407</span></td>
+      <td>27,5%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV Latam</td>
+      <td>UCzmWjMOI7_ycJ3JFAXSrM7A</td>
+      <td>376.929.038</td>
+      <td>184.868.857</td>
+      <td><span class="neg">-192.060.181</span></td>
+      <td>21,0%</td>
+    </tr>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>514.351.139</td>
+      <td>359.209.453</td>
+      <td><span class="neg">-155.141.686</span></td>
+      <td>17,0%</td>
+    </tr>
+    <tr>
+      <td>Filmelier TV LATAM</td>
+      <td>UCgb9jxqqbAIeQ2XJa7L2JsA</td>
+      <td>183.914.620</td>
+      <td>116.948.896</td>
+      <td><span class="neg">-66.965.724</span></td>
+      <td>7,3%</td>
+    </tr>
+    <tr>
+      <td>tubarão BC</td>
+      <td>UCLd47DezZysMQ-upWKFq63Q</td>
+      <td>50.212.071</td>
+      <td>0</td>
+      <td><span class="neg">-50.212.071</span></td>
+      <td>5,5%</td>
+    </tr>
+    <tr>
+      <td>osamuellvitor</td>
+      <td>UCtL5PNvs9pov54Orwo6TirQ</td>
+      <td>39.934.263</td>
+      <td>0</td>
+      <td><span class="neg">-39.934.263</span></td>
+      <td>4,4%</td>
+    </tr>
+    <tr>
+      <td>TIMES BRASIL - LICENCIADO EXCLUSIVO CNBC</td>
+      <td>UCY-FPXguTtLHSTK5YpQ-sgQ</td>
+      <td>73.231.195</td>
+      <td>48.536.001</td>
+      <td><span class="neg">-24.695.194</span></td>
+      <td>2,7%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV BR</td>
+      <td>UCWFovw8iyHBezTmaEWEV0RA</td>
+      <td>182.598.906</td>
+      <td>163.471.545</td>
+      <td><span class="neg">-19.127.361</span></td>
+      <td>2,1%</td>
+    </tr>
+    <tr>
+      <td>GZH</td>
+      <td>UCRC3upGcj_decdPi7JXT7Bg</td>
+      <td>101.887.378</td>
+      <td>91.270.972</td>
+      <td><span class="neg">-10.616.406</span></td>
+      <td>1,2%</td>
+    </tr>
+    <tr>
+      <td>Sabe Tudo</td>
+      <td>UC82_gteO24mgmXiMl4Hqh4w</td>
+      <td>25.086.347</td>
+      <td>16.297.613</td>
+      <td><span class="neg">-8.788.734</span></td>
+      <td>1,0%</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Tempo de exibicao - 03 -> 04</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Participação na queda da métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>zMilyPe</td>
+      <td>UCwoPXpw5tdj4GnGi3hI9BTA</td>
+      <td>7.544.616,2</td>
+      <td>0,0</td>
+      <td><span class="neg">-7.544.616,2</span></td>
+      <td>30,8%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV Latam</td>
+      <td>UCzmWjMOI7_ycJ3JFAXSrM7A</td>
+      <td>10.605.654,3</td>
+      <td>4.374.671,4</td>
+      <td><span class="neg">-6.230.982,9</span></td>
+      <td>25,4%</td>
+    </tr>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>14.952.170,7</td>
+      <td>11.609.658,4</td>
+      <td><span class="neg">-3.342.512,3</span></td>
+      <td>13,7%</td>
+    </tr>
+    <tr>
+      <td>tubarão BC</td>
+      <td>UCLd47DezZysMQ-upWKFq63Q</td>
+      <td>1.284.215,4</td>
+      <td>0,0</td>
+      <td><span class="neg">-1.284.215,4</span></td>
+      <td>5,2%</td>
+    </tr>
+    <tr>
+      <td>osamuellvitor</td>
+      <td>UCtL5PNvs9pov54Orwo6TirQ</td>
+      <td>911.869,2</td>
+      <td>0,0</td>
+      <td><span class="neg">-911.869,2</span></td>
+      <td>3,7%</td>
+    </tr>
+    <tr>
+      <td>Filmelier TV LATAM</td>
+      <td>UCgb9jxqqbAIeQ2XJa7L2JsA</td>
+      <td>3.610.853,1</td>
+      <td>2.731.336,0</td>
+      <td><span class="neg">-879.517,1</span></td>
+      <td>3,6%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV BR</td>
+      <td>UCWFovw8iyHBezTmaEWEV0RA</td>
+      <td>4.921.752,4</td>
+      <td>4.291.957,4</td>
+      <td><span class="neg">-629.795,1</span></td>
+      <td>2,6%</td>
+    </tr>
+    <tr>
+      <td>GZH</td>
+      <td>UCRC3upGcj_decdPi7JXT7Bg</td>
+      <td>3.123.713,1</td>
+      <td>2.557.160,2</td>
+      <td><span class="neg">-566.552,9</span></td>
+      <td>2,3%</td>
+    </tr>
+    <tr>
+      <td>Hernandes Dias Lopes</td>
+      <td>UCT8yKUrnFmq5COl15dasxog</td>
+      <td>1.345.611,2</td>
+      <td>1.116.273,9</td>
+      <td><span class="neg">-229.337,2</span></td>
+      <td>0,9%</td>
+    </tr>
+    <tr>
+      <td>Igreja Presbiteriana de Pinheiros</td>
+      <td>UCSQ2vulanpm-UYOzbDdu60A</td>
+      <td>791.735,8</td>
+      <td>583.822,0</td>
+      <td><span class="neg">-207.913,8</span></td>
+      <td>0,8%</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Inscritos - 03 -> 04</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Participação na queda da métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>osamuellvitor</td>
+      <td>UCtL5PNvs9pov54Orwo6TirQ</td>
+      <td>54.369</td>
+      <td>0</td>
+      <td><span class="neg">-54.369</span></td>
+      <td>19,2%</td>
+    </tr>
+    <tr>
+      <td>zMilyPe</td>
+      <td>UCwoPXpw5tdj4GnGi3hI9BTA</td>
+      <td>47.546</td>
+      <td>0</td>
+      <td><span class="neg">-47.546</span></td>
+      <td>16,8%</td>
+    </tr>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>41.594</td>
+      <td>16.644</td>
+      <td><span class="neg">-24.950</span></td>
+      <td>8,8%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV Latam</td>
+      <td>UCzmWjMOI7_ycJ3JFAXSrM7A</td>
+      <td>36.184</td>
+      <td>17.263</td>
+      <td><span class="neg">-18.921</span></td>
+      <td>6,7%</td>
+    </tr>
+    <tr>
+      <td>tubarão BC</td>
+      <td>UCLd47DezZysMQ-upWKFq63Q</td>
+      <td>17.524</td>
+      <td>0</td>
+      <td><span class="neg">-17.524</span></td>
+      <td>6,2%</td>
+    </tr>
+    <tr>
+      <td>TIMES BRASIL - LICENCIADO EXCLUSIVO CNBC</td>
+      <td>UCY-FPXguTtLHSTK5YpQ-sgQ</td>
+      <td>23.158</td>
+      <td>12.261</td>
+      <td><span class="neg">-10.897</span></td>
+      <td>3,8%</td>
+    </tr>
+    <tr>
+      <td>Oi Deus, Sou Eu de Novo! | Deive Leonardo</td>
+      <td>UCJgrJduY9vkshL94rOQRmrw</td>
+      <td>16.115</td>
+      <td>7.576</td>
+      <td><span class="neg">-8.539</span></td>
+      <td>3,0%</td>
+    </tr>
+    <tr>
+      <td>Family Plays</td>
+      <td>UCcvH1oC7E2LEEg0kyW0lOcw</td>
+      <td>0</td>
+      <td><span class="neg">-7.987</span></td>
+      <td><span class="neg">-7.987</span></td>
+      <td>2,8%</td>
+    </tr>
+    <tr>
+      <td>Filmelier TV LATAM</td>
+      <td>UCgb9jxqqbAIeQ2XJa7L2JsA</td>
+      <td>23.740</td>
+      <td>16.372</td>
+      <td><span class="neg">-7.368</span></td>
+      <td>2,6%</td>
+    </tr>
+    <tr>
+      <td>Victoriioso</td>
+      <td>UCSU_Upw-yhciS4GqRVBwQuw</td>
+      <td>0</td>
+      <td><span class="neg">-5.027</span></td>
+      <td><span class="neg">-5.027</span></td>
+      <td>1,8%</td>
+    </tr>
+  </tbody>
+</table>
+  </section>
+
+  <section id="periodo-0405" class="period metric-section" data-period="may">
+    <h2>Analise separada: 04 -> 05</h2>
+    <ul class="summary-list">
+      <li>Receita cresceu +US$ 12.416,69 (1,9%).</li>
+      <li>Views cairam -50.375.570 (-6,0%).</li>
+      <li>Impressoes cairam -250.342.704.</li>
+      <li>Espectadores unicos cairam -13.465.542.</li>
+    </ul>
+    <h3>Decomposicao da receita - 04 -> 05</h3>
+    <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Comparação</th>
+      <th>Efeito volume/views (USD)</th>
+      <th>Efeito RPM/mix (USD)</th>
+      <th>Variação receita (USD)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td><span class="neg">US$ -39.871,22</span></td>
+      <td><span class="pos">+US$ 52.287,91</span></td>
+      <td><span class="pos">+US$ 12.416,69</span></td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Variacao por metrica - 04 -> 05</h3>
+    <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Comparação</th>
+      <th>Métrica</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Variação %</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Receita estimada do parceiro (USD)</td>
+      <td>US$ 666.574,68</td>
+      <td>US$ 678.991,37</td>
+      <td>US$ 12.416,69</td>
+      <td>1,9%</td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Visualizações</td>
+      <td>842.188.424</td>
+      <td>791.812.854</td>
+      <td><span class="neg">-50.375.570</span></td>
+      <td><span class="neg">-6,0%</span></td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Impressões</td>
+      <td>3.966.128.292</td>
+      <td>3.715.785.588</td>
+      <td><span class="neg">-250.342.704</span></td>
+      <td><span class="neg">-6,3%</span></td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Vídeos publicados</td>
+      <td>20.369</td>
+      <td>22.364</td>
+      <td>1.995</td>
+      <td>9,8%</td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Tempo de exibição (horas)</td>
+      <td>87.283.519,32</td>
+      <td>86.850.761,24</td>
+      <td><span class="neg">-432.758,08</span></td>
+      <td><span class="neg">-0,5%</span></td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Inscritos</td>
+      <td>1.016.872</td>
+      <td>919.701</td>
+      <td><span class="neg">-97.171</span></td>
+      <td><span class="neg">-9,6%</span></td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Inscritos ganhos</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td><span class="neg">-</span></td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Inscritos perdidos</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td><span class="neg">-</span></td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Saldo de inscritos</td>
+      <td>1.016.872</td>
+      <td>919.701</td>
+      <td><span class="neg">-97.171</span></td>
+      <td><span class="neg">-9,6%</span></td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Espectadores únicos</td>
+      <td>85.272.192</td>
+      <td>71.806.650</td>
+      <td><span class="neg">-13.465.542</span></td>
+      <td><span class="neg">-15,8%</span></td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>RPM ponderado (USD)</td>
+      <td>US$ 0,79</td>
+      <td>US$ 0,86</td>
+      <td>US$ 0,07</td>
+      <td>8,3%</td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Horas por mil views</td>
+      <td>103,64</td>
+      <td>109,69</td>
+      <td>6,05</td>
+      <td>5,8%</td>
+    </tr>
+    <tr>
+      <td>2026-04 -> 2026-05</td>
+      <td>Views por impressão</td>
+      <td>0,21</td>
+      <td>0,21</td>
+      <td>0,00</td>
+      <td>0,4%</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Canais com maior impacto negativo em receita - 04 -> 05</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Receita anterior</th>
+      <th>Receita atual</th>
+      <th>Queda receita</th>
+      <th>Participação</th>
+      <th>Queda views</th>
+      <th>Queda impressões</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Cobra Player</td>
+      <td>UCA_6ckyx7gnF-0UuCGPqFHA</td>
+      <td>US$ 23.502,74</td>
+      <td>US$ 9.401,02</td>
+      <td><span class="neg">US$ -14.101,72</span></td>
+      <td>20,3%</td>
+      <td><span class="neg">-2.670.307</span></td>
+      <td><span class="neg">-33.501.924</span></td>
+    </tr>
+    <tr>
+      <td>Mundo Droid</td>
+      <td>UCYrSJp6r-XHoxcdZKxU9wGg</td>
+      <td>US$ 19.824,63</td>
+      <td>US$ 8.474,06</td>
+      <td><span class="neg">US$ -11.350,57</span></td>
+      <td>16,3%</td>
+      <td><span class="neg">-5.137</span></td>
+      <td><span class="neg">-4.952.863</span></td>
+    </tr>
+    <tr>
+      <td>Will Mine</td>
+      <td>UCOP5UvQ3-ZWRRC5jcNgSmPg</td>
+      <td>US$ 23.741,95</td>
+      <td>US$ 12.621,70</td>
+      <td><span class="neg">US$ -11.120,25</span></td>
+      <td>16,0%</td>
+      <td><span class="neg">-4.132.720</span></td>
+      <td><span class="neg">-24.923.319</span></td>
+    </tr>
+    <tr>
+      <td>Fabio Gameplays</td>
+      <td>UC13ZzVW6v5UGsSb0ree0bBQ</td>
+      <td>US$ 6.122,39</td>
+      <td>US$ 1,74</td>
+      <td><span class="neg">US$ -6.120,65</span></td>
+      <td>8,8%</td>
+      <td><span class="neg">-2.620.747</span></td>
+      <td><span class="neg">-53.542.208</span></td>
+    </tr>
+    <tr>
+      <td>Brasil Paralelo</td>
+      <td>UCKDjjeeBmdaiicey2nImISw</td>
+      <td>US$ 16.090,73</td>
+      <td>US$ 11.609,76</td>
+      <td><span class="neg">US$ -4.480,97</span></td>
+      <td>6,4%</td>
+      <td><span class="pos">+5.944.214</span></td>
+      <td><span class="pos">+17.913.196</span></td>
+    </tr>
+    <tr>
+      <td>Kelwin</td>
+      <td>UCvwi8YKEnkMmDbZNJ5OMVlA</td>
+      <td>US$ 3.680,07</td>
+      <td>US$ 0,00</td>
+      <td><span class="neg">US$ -3.680,07</span></td>
+      <td>5,3%</td>
+      <td><span class="neg">-1.375.616</span></td>
+      <td><span class="neg">-25.856.158</span></td>
+    </tr>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>US$ 102.214,63</td>
+      <td>US$ 99.934,98</td>
+      <td><span class="neg">US$ -2.279,65</span></td>
+      <td>3,3%</td>
+      <td><span class="neg">-5.999.637</span></td>
+      <td><span class="neg">-42.883.702</span></td>
+    </tr>
+    <tr>
+      <td>Ulisses TV</td>
+      <td>UCWf6yLcRR_UTPF_otDu6Stw</td>
+      <td>US$ 2.839,93</td>
+      <td>US$ 1.140,79</td>
+      <td><span class="neg">US$ -1.699,14</span></td>
+      <td>2,4%</td>
+      <td><span class="neg">-963.941</span></td>
+      <td><span class="neg">-3.571.336</span></td>
+    </tr>
+    <tr>
+      <td>Dinheiro Com Você - Por William Ribeiro</td>
+      <td>UCkPwI3gaSr65levrx1j9okQ</td>
+      <td>US$ 3.263,80</td>
+      <td>US$ 1.761,84</td>
+      <td><span class="neg">US$ -1.501,96</span></td>
+      <td>2,2%</td>
+      <td><span class="neg">-1.415.237</span></td>
+      <td><span class="neg">-11.479.108</span></td>
+    </tr>
+    <tr>
+      <td>Mateus Finotti</td>
+      <td>UCrQimdd-D4BKEI36UJM21uQ</td>
+      <td>US$ 7.755,63</td>
+      <td>US$ 6.530,18</td>
+      <td><span class="neg">US$ -1.225,45</span></td>
+      <td>1,8%</td>
+      <td><span class="pos">+957.029</span></td>
+      <td><span class="pos">+13.154.810</span></td>
+    </tr>
+    <tr>
+      <td>Hernandes Dias Lopes</td>
+      <td>UCT8yKUrnFmq5COl15dasxog</td>
+      <td>US$ 7.197,87</td>
+      <td>US$ 5.992,12</td>
+      <td><span class="neg">US$ -1.205,75</span></td>
+      <td>1,7%</td>
+      <td><span class="neg">-454.371</span></td>
+      <td><span class="neg">-4.034.929</span></td>
+    </tr>
+    <tr>
+      <td>TIMES BRASIL - LICENCIADO EXCLUSIVO CNBC</td>
+      <td>UCY-FPXguTtLHSTK5YpQ-sgQ</td>
+      <td>US$ 3.654,95</td>
+      <td>US$ 2.539,45</td>
+      <td><span class="neg">US$ -1.115,50</span></td>
+      <td>1,6%</td>
+      <td><span class="neg">-3.544.761</span></td>
+      <td><span class="neg">-23.670.533</span></td>
+    </tr>
+    <tr>
+      <td>GZH / Gaúcha</td>
+      <td>UCRC3upGcj_decdPi7JXT7Bg</td>
+      <td>US$ 17.127,23</td>
+      <td>US$ 16.107,36</td>
+      <td><span class="neg">US$ -1.019,87</span></td>
+      <td>1,5%</td>
+      <td><span class="pos">+2.962.306</span></td>
+      <td><span class="pos">+6.495.339</span></td>
+    </tr>
+    <tr>
+      <td>Deep Chill Music</td>
+      <td>UCtEF7alFSzZFo2MKy5RAKZw</td>
+      <td>US$ 2.554,11</td>
+      <td>US$ 1.627,19</td>
+      <td><span class="neg">US$ -926,92</span></td>
+      <td>1,3%</td>
+      <td><span class="pos">+11.815</span></td>
+      <td><span class="pos">+31.107</span></td>
+    </tr>
+    <tr>
+      <td>INSS Sem Segredo</td>
+      <td>UCOrGaZ169etxaALJWAiwLAA</td>
+      <td>US$ 2.252,63</td>
+      <td>US$ 1.582,85</td>
+      <td><span class="neg">US$ -669,78</span></td>
+      <td>1,0%</td>
+      <td><span class="neg">-567.081</span></td>
+      <td><span class="neg">-5.486.471</span></td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Visualizacoes - 04 -> 05</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Participação na queda da métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3Palavrinhas</td>
+      <td>UCb08zJgXapidkizIaEN5EfQ</td>
+      <td>350.584.748</td>
+      <td>320.836.478</td>
+      <td><span class="neg">-29.748.270</span></td>
+      <td>28,0%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV BR</td>
+      <td>UCWFovw8iyHBezTmaEWEV0RA</td>
+      <td>20.354.735</td>
+      <td>9.967.599</td>
+      <td><span class="neg">-10.387.136</span></td>
+      <td>9,8%</td>
+    </tr>
+    <tr>
+      <td>Filmelier TV BR</td>
+      <td>UCCRmnBThm-dlqovUoeftVzg</td>
+      <td>12.648.737</td>
+      <td>5.089.086</td>
+      <td><span class="neg">-7.559.651</span></td>
+      <td>7,1%</td>
+    </tr>
+    <tr>
+      <td>Itatiaia</td>
+      <td>UC9T0ZAarQHL4cJGFzORVsFg</td>
+      <td>45.095.520</td>
+      <td>38.013.890</td>
+      <td><span class="neg">-7.081.630</span></td>
+      <td>6,7%</td>
+    </tr>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>63.494.670</td>
+      <td>57.495.033</td>
+      <td><span class="neg">-5.999.637</span></td>
+      <td>5,6%</td>
+    </tr>
+    <tr>
+      <td>BM&C NEWS</td>
+      <td>UCoja0MNI4SIvXqJR3szbSfw</td>
+      <td>6.628.522</td>
+      <td>2.229.965</td>
+      <td><span class="neg">-4.398.557</span></td>
+      <td>4,1%</td>
+    </tr>
+    <tr>
+      <td>Will Mine</td>
+      <td>UCOP5UvQ3-ZWRRC5jcNgSmPg</td>
+      <td>7.872.652</td>
+      <td>3.739.932</td>
+      <td><span class="neg">-4.132.720</span></td>
+      <td>3,9%</td>
+    </tr>
+    <tr>
+      <td>TIMES BRASIL - LICENCIADO EXCLUSIVO CNBC</td>
+      <td>UCY-FPXguTtLHSTK5YpQ-sgQ</td>
+      <td>12.027.099</td>
+      <td>8.482.338</td>
+      <td><span class="neg">-3.544.761</span></td>
+      <td>3,3%</td>
+    </tr>
+    <tr>
+      <td>Cobra Player</td>
+      <td>UCA_6ckyx7gnF-0UuCGPqFHA</td>
+      <td>5.423.755</td>
+      <td>2.753.448</td>
+      <td><span class="neg">-2.670.307</span></td>
+      <td>2,5%</td>
+    </tr>
+    <tr>
+      <td>Fabio Gameplays</td>
+      <td>UC13ZzVW6v5UGsSb0ree0bBQ</td>
+      <td>2.640.410</td>
+      <td>19.663</td>
+      <td><span class="neg">-2.620.747</span></td>
+      <td>2,5%</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Impressoes - 04 -> 05</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Participação na queda da métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Adrenalina Pura TV BR</td>
+      <td>UCWFovw8iyHBezTmaEWEV0RA</td>
+      <td>163.471.545</td>
+      <td>105.500.287</td>
+      <td><span class="neg">-57.971.258</span></td>
+      <td>12,2%</td>
+    </tr>
+    <tr>
+      <td>Fabio Gameplays</td>
+      <td>UC13ZzVW6v5UGsSb0ree0bBQ</td>
+      <td>53.653.253</td>
+      <td>111.045</td>
+      <td><span class="neg">-53.542.208</span></td>
+      <td>11,3%</td>
+    </tr>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>359.209.453</td>
+      <td>316.325.751</td>
+      <td><span class="neg">-42.883.702</span></td>
+      <td>9,0%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV Latam</td>
+      <td>UCzmWjMOI7_ycJ3JFAXSrM7A</td>
+      <td>184.868.857</td>
+      <td>145.691.753</td>
+      <td><span class="neg">-39.177.104</span></td>
+      <td>8,3%</td>
+    </tr>
+    <tr>
+      <td>Cobra Player</td>
+      <td>UCA_6ckyx7gnF-0UuCGPqFHA</td>
+      <td>81.037.360</td>
+      <td>47.535.436</td>
+      <td><span class="neg">-33.501.924</span></td>
+      <td>7,1%</td>
+    </tr>
+    <tr>
+      <td>Filmelier TV BR</td>
+      <td>UCCRmnBThm-dlqovUoeftVzg</td>
+      <td>86.166.921</td>
+      <td>53.622.739</td>
+      <td><span class="neg">-32.544.182</span></td>
+      <td>6,9%</td>
+    </tr>
+    <tr>
+      <td>Kelwin</td>
+      <td>UCvwi8YKEnkMmDbZNJ5OMVlA</td>
+      <td>25.856.158</td>
+      <td>0</td>
+      <td><span class="neg">-25.856.158</span></td>
+      <td>5,5%</td>
+    </tr>
+    <tr>
+      <td>Will Mine</td>
+      <td>UCOP5UvQ3-ZWRRC5jcNgSmPg</td>
+      <td>62.354.089</td>
+      <td>37.430.770</td>
+      <td><span class="neg">-24.923.319</span></td>
+      <td>5,3%</td>
+    </tr>
+    <tr>
+      <td>3Palavrinhas</td>
+      <td>UCb08zJgXapidkizIaEN5EfQ</td>
+      <td>794.059.719</td>
+      <td>769.985.469</td>
+      <td><span class="neg">-24.074.250</span></td>
+      <td>5,1%</td>
+    </tr>
+    <tr>
+      <td>TIMES BRASIL - LICENCIADO EXCLUSIVO CNBC</td>
+      <td>UCY-FPXguTtLHSTK5YpQ-sgQ</td>
+      <td>48.536.001</td>
+      <td>24.865.468</td>
+      <td><span class="neg">-23.670.533</span></td>
+      <td>5,0%</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Tempo de exibicao - 04 -> 05</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Participação na queda da métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fabio Gameplays</td>
+      <td>UC13ZzVW6v5UGsSb0ree0bBQ</td>
+      <td>1.339.675,1</td>
+      <td>126,0</td>
+      <td><span class="neg">-1.339.549,2</span></td>
+      <td>16,1%</td>
+    </tr>
+    <tr>
+      <td>Cobra Player</td>
+      <td>UCA_6ckyx7gnF-0UuCGPqFHA</td>
+      <td>2.602.196,6</td>
+      <td>1.268.262,2</td>
+      <td><span class="neg">-1.333.934,4</span></td>
+      <td>16,0%</td>
+    </tr>
+    <tr>
+      <td>Will Mine</td>
+      <td>UCOP5UvQ3-ZWRRC5jcNgSmPg</td>
+      <td>2.237.683,4</td>
+      <td>987.021,9</td>
+      <td><span class="neg">-1.250.661,4</span></td>
+      <td>15,0%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV BR</td>
+      <td>UCWFovw8iyHBezTmaEWEV0RA</td>
+      <td>4.291.957,4</td>
+      <td>3.178.900,2</td>
+      <td><span class="neg">-1.113.057,1</span></td>
+      <td>13,4%</td>
+    </tr>
+    <tr>
+      <td>Kelwin</td>
+      <td>UCvwi8YKEnkMmDbZNJ5OMVlA</td>
+      <td>595.188,6</td>
+      <td>0,0</td>
+      <td><span class="neg">-595.188,6</span></td>
+      <td>7,2%</td>
+    </tr>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>11.609.658,4</td>
+      <td>11.221.739,0</td>
+      <td><span class="neg">-387.919,4</span></td>
+      <td>4,7%</td>
+    </tr>
+    <tr>
+      <td>Filmelier TV BR</td>
+      <td>UCCRmnBThm-dlqovUoeftVzg</td>
+      <td>1.982.501,6</td>
+      <td>1.658.744,5</td>
+      <td><span class="neg">-323.757,1</span></td>
+      <td>3,9%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV Latam</td>
+      <td>UCzmWjMOI7_ycJ3JFAXSrM7A</td>
+      <td>4.374.671,4</td>
+      <td>4.055.152,5</td>
+      <td><span class="neg">-319.518,9</span></td>
+      <td>3,8%</td>
+    </tr>
+    <tr>
+      <td>Ulisses TV</td>
+      <td>UCWf6yLcRR_UTPF_otDu6Stw</td>
+      <td>385.550,8</td>
+      <td>133.764,5</td>
+      <td><span class="neg">-251.786,4</span></td>
+      <td>3,0%</td>
+    </tr>
+    <tr>
+      <td>Hernandes Dias Lopes</td>
+      <td>UCT8yKUrnFmq5COl15dasxog</td>
+      <td>1.116.273,9</td>
+      <td>963.783,7</td>
+      <td><span class="neg">-152.490,3</span></td>
+      <td>1,8%</td>
+    </tr>
+  </tbody>
+</table>
+    <h3>Inscritos - 04 -> 05</h3>
+  <table class="dataframe data">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Título do canal</th>
+      <th>Canal</th>
+      <th>Base</th>
+      <th>Atual</th>
+      <th>Variação absoluta</th>
+      <th>Participação na queda da métrica</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Will Mine</td>
+      <td>UCOP5UvQ3-ZWRRC5jcNgSmPg</td>
+      <td>43.307</td>
+      <td>15.792</td>
+      <td><span class="neg">-27.515</span></td>
+      <td>9,2%</td>
+    </tr>
+    <tr>
+      <td>3Palavrinhas</td>
+      <td>UCb08zJgXapidkizIaEN5EfQ</td>
+      <td>91.862</td>
+      <td>68.602</td>
+      <td><span class="neg">-23.260</span></td>
+      <td>7,8%</td>
+    </tr>
+    <tr>
+      <td>Missionária Edmeia Williams Oficial</td>
+      <td>UCBUE4rqExoa0wFCHlnZC8hw</td>
+      <td>36.737</td>
+      <td>14.419</td>
+      <td><span class="neg">-22.318</span></td>
+      <td>7,5%</td>
+    </tr>
+    <tr>
+      <td>EviL</td>
+      <td>UCTJPPPWZeaCKYPW0nTm5YBw</td>
+      <td>100.315</td>
+      <td>78.652</td>
+      <td><span class="neg">-21.663</span></td>
+      <td>7,3%</td>
+    </tr>
+    <tr>
+      <td>Ulisses TV</td>
+      <td>UCWf6yLcRR_UTPF_otDu6Stw</td>
+      <td>25.652</td>
+      <td>4.942</td>
+      <td><span class="neg">-20.710</span></td>
+      <td>6,9%</td>
+    </tr>
+    <tr>
+      <td>Assembleia de Minas Gerais</td>
+      <td>UCLyH0n2yMR9mmkYvXkwJTTw</td>
+      <td>28.000</td>
+      <td>9.011</td>
+      <td><span class="neg">-18.989</span></td>
+      <td>6,4%</td>
+    </tr>
+    <tr>
+      <td>Cobra Player</td>
+      <td>UCA_6ckyx7gnF-0UuCGPqFHA</td>
+      <td>31.680</td>
+      <td>13.888</td>
+      <td><span class="neg">-17.792</span></td>
+      <td>6,0%</td>
+    </tr>
+    <tr>
+      <td>Revista Oeste</td>
+      <td>UCBQAI1ZhurW3nbtJR-gBBZg</td>
+      <td>16.644</td>
+      <td>1.799</td>
+      <td><span class="neg">-14.845</span></td>
+      <td>5,0%</td>
+    </tr>
+    <tr>
+      <td>Adrenalina Pura TV BR</td>
+      <td>UCWFovw8iyHBezTmaEWEV0RA</td>
+      <td>29.703</td>
+      <td>16.152</td>
+      <td><span class="neg">-13.551</span></td>
+      <td>4,5%</td>
+    </tr>
+    <tr>
+      <td>Igreja Presbiteriana de Pinheiros</td>
+      <td>UCSQ2vulanpm-UYOzbDdu60A</td>
+      <td>15.727</td>
+      <td>5.139</td>
+      <td><span class="neg">-10.588</span></td>
+      <td>3,5%</td>
+    </tr>
+  </tbody>
+</table>
+  </section>
+  <script>
+    const filterButtons = document.querySelectorAll("[data-filter]");
+    const sections = document.querySelectorAll(".metric-section");
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+        filterButtons.forEach((b) => b.classList.toggle("active", b === button));
+        sections.forEach((section) => {
+          section.classList.toggle("hidden", filter !== "all" && section.dataset.period !== filter);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
