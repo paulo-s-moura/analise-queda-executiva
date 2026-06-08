@@ -79,7 +79,7 @@
   </div>
   <script>
     document.body.classList.add("locked");
-    const expectedHash = "01a5c656a34dee7f12528c4a5bf803956cf8d15a1117c27e161910ffcbd1abc6";
+    const expectedHash = "7ea4c39f1154205b575ab5dd05b14717bd0018d2d6dcd60a413a7d965c611330";
     const encoder = new TextEncoder();
     async function sha256(text) {
       const digest = await crypto.subtle.digest("SHA-256", encoder.encode(text));
@@ -1625,3 +1625,4 @@
   </script>
 </body>
 </html>
+
